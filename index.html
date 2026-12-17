@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Levella | Dashboard Comercial</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg: #f4f6f9;
+  --navy-dark: #0f172a;
+  --navy-mid: #1e293b;
+  --navy-accent: #1e3a8a;
+  --turquoise: #06b6d4;
+  --turquoise-light: #ecfeff;
+  --turquoise-border: #0891b2;
+  --gray-dark: #334155;
+  --gray-muted: #64748b;
+  --gray-light: #f1f5f9;
+  --line: #cbd5e1;
+  --card: #ffffff;
+  --text-main: #0f172a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  font-family: 'Inter', Segoe UI, Arial, sans-serif;
+  color: var(--text-main);
+}
+header {
+  background: var(--navy-dark);
+  color: #fff;
+  padding: 24px clamp(18px, 4vw, 54px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  border-bottom: 4px solid var(--turquoise);
+}
+.brand {
+  background: transparent;
+  display: flex;
+  align-items: center;
+}
+.brand svg.logo-white {
+  height: 54px;
+  width: auto;
+  display: block;
+  background: transparent;
+}
+.headmeta {
+  text-align: right;
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.headmeta strong {
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+main {
+  max-width: 1500px;
+  margin: auto;
+  padding: 26px clamp(14px, 3vw, 38px) 50px;
+}
+.intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+h1 {
+  font-size: clamp(22px, 3vw, 28px);
+  margin: 0 0 6px;
+  letter-spacing: -0.8px;
+  color: var(--navy-dark);
+}
+.sub {
+  color: var(--gray-muted);
+  font-size: 13px;
+}
+.controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+select, .btn {
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--navy-mid);
+  font-weight: 500;
+}
+.btn {
+  cursor: pointer;
+  background: var(--navy-mid);
+  color: white;
+  border-color: var(--navy-mid);
+  transition: all 0.2s;
+}
+.btn:hover {
+  background: var(--turquoise-border);
+  border-color: var(--turquoise-border);
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0 24px;
+}
+.kpi, .panel {
+  background: var(--card);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+.kpi {
+  padding: 20px;
+  min-height: 120px;
+  border-top: 3px solid var(--navy-accent);
+}
+.kpi:nth-child(even) {
+  border-top: 3px solid var(--turquoise);
+}
+.kpi .label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gray-muted);
+  margin-bottom: 10px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.kpi .value {
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  color: var(--navy-dark);
+}
+.kpi .hint {
+  font-size: 11px;
+  color: var(--gray-muted);
+  margin-top: 7px;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.panel {
+  padding: 22px;
+  min-width: 0;
+}
+.panel h2 {
+  font-size: 17px;
+  margin: 0 0 5px;
+  color: var(--navy-dark);
+  font-weight: 700;
+}
+.panel .desc {
+  font-size: 12px;
+  color: var(--gray-muted);
+  margin-bottom: 16px;
+}
+.chartbox {
+  height: 290px;
+  position: relative;
+}
+.chartbox.small {
+  height: 250px;
+}
+.tablewrap {
+  overflow: auto;
+  max-height: 390px;
+  margin-top: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  min-width: 600px;
+}
+th {
+  background: var(--navy-dark);
+  color: #fff;
+  text-align: left;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+td, th {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+td.num, th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+tbody tr:hover {
+  background: #f8fafc;
+}
+.badge-turquoise {
+  display: inline-block;
+  border-radius: 6px;
+  background: var(--turquoise-light);
+  border: 1px solid var(--turquoise);
+  padding: 4px 8px;
+  font-size: 10px;
+  color: var(--turquoise-border);
+  font-weight: 700;
+}
+.sectiontitle {
+  font-size: 18px;
+  font-weight: 750;
+  margin: 28px 0 14px;
+  color: var(--navy-dark);
+  border-left: 4px solid var(--turquoise);
+  padding-left: 10px;
+}
+
+/* Sección de Reclamos Modificada */
+.claim-container {
+  border: 1px solid var(--turquoise);
+  border-radius: 12px;
+  padding: 22px;
+  background: #fcfdfe;
+  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.06);
+  border-left: 6px solid var(--turquoise);
+}
+.claim-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 14px;
+}
+.claim-title-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.claim-badge {
+  background: var(--turquoise);
+  color: white;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.claim-body {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 20px;
+}
+@media (max-width: 768px) {
+  .claim-body { grid-template-columns: 1fr; }
+}
+.claim-stat {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.claim-stat .count {
+  font-size: 38px;
+  font-weight: 800;
+  color: var(--navy-dark);
+  line-height: 1;
+}
+.claim-stat .label-mini {
+  font-size: 11px;
+  color: var(--gray-muted);
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-top: 6px;
+  letter-spacing: 0.5px;
+}
+.claim-details {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.claim-item {
+  margin-bottom: 6px;
+}
+.claim-item strong {
+  color: var(--navy-dark);
+}
+.claim-note {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 11px;
+  color: var(--gray-dark);
+  margin-top: 12px;
+  border-left: 3px solid var(--navy-accent);
+}
+
+.note {
+  color: var(--gray-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 14px;
+}
+footer {
+  text-align: center;
+  background: var(--navy-dark);
+  color: #94a3b8;
+  font-size: 11px;
+  padding: 22px;
+  margin-top: 40px;
+  border-top: 3px solid var(--turquoise);
+  letter-spacing: 0.5px;
+}
+@media(max-width:900px){
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media(max-width:520px){
+  .kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi { padding: 14px; min-height: 105px; }
+  .kpi .value { font-size: 20px; }
+  .panel { padding: 15px; }
+  .headmeta { text-align: left; }
+}
+@media print{
+  body { background: #fff; }
+  .controls, .btn { display: none; }
+  main { max-width: none; padding: 10px; }
+  .panel, .kpi { box-shadow: none; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg class="logo-white" viewBox="0 0 335 88" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PREMIUM LEVELLA">
+      <text x="0" y="25" fill="#ffffff" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="25" font-weight="800" letter-spacing="1.5">PREMIUM</text>
+      <text x="0" y="76" fill="#ffffff" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="53" font-weight="900" letter-spacing="1">LEVELLA</text>
+    </svg>
+  </div>
+  <div class="headmeta">
+    <strong>DASHBOARD COMERCIAL</strong><br>
+    Ventas · Inventario · Reclamos<br>
+    Información disponible: 17/10/2026 – 30/11/2026
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <div>
+      <h1>Resumen ejecutivo</h1>
+      <div class="sub">Análisis exclusivo de la marca Premium Levella · Moneda de ventas e inventario: USD</div>
+    </div>
+    <div class="controls">
+      <select id="monthFilter">
+        <option value="all">Todos los meses</option>
+        <option value="2026-10">2026-10</option>
+        <option value="2026-11">2026-11</option>
+      </select>
+      <button class="btn" onclick="window.print()">Exportar / Imprimir PDF</button>
+    </div>
+  </div>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="label">Ventas Acumuladas</div>
+      <div class="value" id="kpiSales">—</div>
+      <div class="hint">Importe facturado según base de ventas</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Unidades Vendidas</div>
+      <div class="value" id="kpiUnits">—</div>
+      <div class="hint">Cantidad total de productos</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Inventario Disponible</div>
+      <div class="value">1,180</div>
+      <div class="hint">6 referencias de Premium Levella</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Valor del Inventario</div>
+      <div class="value">$33,138.08</div>
+      <div class="hint">Valorizado al costo unitario en USD</div>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Ventas por mes</h2>
+      <div class="desc">Facturación mensual en USD y unidades vendidas</div>
+      <div class="chartbox"><canvas id="salesChart"></canvas></div>
+    </section>
+    <section class="panel">
+      <h2>Top 5 · Productos más vendidos</h2>
+      <div class="desc">Ranking por unidades vendidas en el período</div>
+      <div class="chartbox"><canvas id="topChart"></canvas></div>
+    </section>
+  </div>
+
+  <div class="sectiontitle">Inventario y costos</div>
+  <section class="panel">
+    <div class="desc">Existencias registradas en la hoja Inventario. El valor total corresponde a unidades disponibles multiplicadas por costo en USD.</div>
+    <div class="grid2" style="margin-bottom:0">
+      <div>
+        <div class="chartbox small"><canvas id="inventoryChart"></canvas></div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:12px">
+        <div class="kpi" style="min-height:0; border-top: 3px solid var(--turquoise);"><div class="label">UNIDADES EN STOCK</div><div class="value">1,180</div></div>
+        <div class="kpi" style="min-height:0; border-top: 3px solid var(--navy-accent);"><div class="label">VALOR TOTAL AL COSTO (USD)</div><div class="value">$33,138.08</div></div>
+        <div class="kpi" style="min-height:0; border-top: 3px solid #64748b;"><div class="label">PRODUCTOS SIN EXISTENCIA</div><div class="value">1</div></div>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Producto</th>
+            <th class="num">Unidades</th>
+            <th class="num">Costo unit. USD</th>
+            <th class="num">Valor inventario USD</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>PCA.7257.00</td><td>MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA</td><td class="num">430</td><td class="num">$23.27</td><td class="num">$10,006.19</td></tr>
+          <tr><td>PCA.7259.00</td><td>TOSTADOR 2 REBANADAS / 7 NIVELES / ANTI-BLOQUEO / NEGRO / 700W / PT231B / PREMIUM LEVELLA</td><td class="num">316</td><td class="num">$8.42</td><td class="num">$2,661.38</td></tr>
+          <tr><td>PCA.7258.00</td><td>MAQUINA 2 EN 1 / EXPRESSO / CAPUCCINO / ACERO INOX / 15 BARES / 850W / PEM1510B / PREMIUM LEVELLA</td><td class="num">240</td><td class="num">$51.87</td><td class="num">$12,448.13</td></tr>
+          <tr><td>PCA.7260.00</td><td>OLLA DIGITAL A PRESION 6L / ACERO INOX / 12 FUNCIONES/ANTIADHERENTE/1000W/PPC10580D/PREMIUM LEVELLA</td><td class="num">193</td><td class="num">$41.49</td><td class="num">$8,008.30</td></tr>
+          <tr><td>PCA.7261.00</td><td>LICUADORA 1.5L / 10 VEL / BLANCO / JARRA PLASTICA / CUCHILLAS ACERO / 400W / PB360 / PREMIUM LEVELLA</td><td class="num">1</td><td class="num">$14.09</td><td class="num">$14.09</td></tr>
+          <tr><td>PCA.7256.00</td><td>TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA</td><td class="num">0</td><td class="num">$6.73</td><td class="num">$0.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="sectiontitle">Reclamos y Devoluciones</div>
+  <section class="panel">
+    <div class="claim-container">
+      <div class="claim-header">
+        <div class="claim-title-box">
+          <span class="claim-badge">Reclamo por Producto Roto</span>
+        </div>
+        <div style="font-size: 11px; color: var(--gray-muted);">ID / Referencia: PCA.7258.00</div>
+      </div>
+      <div class="claim-body">
+        <div class="claim-stat">
+          <div class="count">1</div>
+          <div class="label-mini">Caso reportado por unidad rota</div>
+        </div>
+        <div class="claim-details">
+          <div class="claim-item"><strong>Producto afectado:</strong> PCA.7258.00 - MAQUINA 2 EN 1 / EXPRESSO / CAPUCCINO / ACERO INOX / PREMIUM LEVELLA</div>
+          <div class="claim-item"><strong>Naturaleza:</strong> Unidad rota / dañada detectada.</div>
+          <div class="claim-item"><strong>Acción ejecutada:</strong> Cambio de producto realizado a cliente Reynaldo Bianny Flores Oporta y deducción a proveedor</div>
+          <div class="claim-item"><strong>Autorizado por:</strong> Ing. Saddam.</div>
+        </div>
+      </div>
+      <div class="claim-note">
+        <strong>Nota de soporte:</strong> Reclamo formalizado conforme a comunicación interna de gestión de reposición y cambio directo con proveedor.
+      </div>
+    </div>
+  </section>
+
+  <div class="sectiontitle">Detalle de ventas</div>
+  <section class="panel">
+    <div class="desc">Registros de ventas filtrados exclusivamente por Premium Levella.</div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Factura</th>
+            <th>Código</th>
+            <th>Producto</th>
+            <th class="num">Unidades</th>
+            <th class="num">Venta USD</th>
+          </tr>
+        </thead>
+        <tbody id="salesRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="note">Fuente: libro Excel proporcionado, hojas BD e Inventario. Período de ventas disponible: 17/10/2026 al 30/11/2026. Las cifras reflejan únicamente las filas identificadas como “COMPRA_LOCAL - PREMIUM LEVELLA”.</div>
+</main>
+
+<footer>PREMIUM LEVELLA · REPORTE COMERCIAL</footer>
+
+<script>
+const DATA={"summary": {"ventas": 6306.279999999999, "unidades": 252, "facturas": 43, "desde": "17/10/2026", "hasta": "30/11/2026", "inv_unidades": 1180, "inv_valor": 33138.084786486485, "inv_skus": 6}, "monthly": [{"mes": "2026-10", "venta": 5061.13, "unidades": 217, "facturas": 17}, {"mes": "2026-11", "venta": 1245.15, "unidades": 35, "facturas": 26}], "top": [{"sku": "PCA.7259.00", "producto": "TOSTADOR 2 REBANADAS / 7 NIVELES / ANTI-BLOQUEO / NEGRO / 700W / PT231B / PREMIUM LEVELLA", "unidades": 75, "venta": 890.8100000000001}, {"sku": "PCA.7261.00", "producto": "LICUADORA 1.5L / 10 VEL / BLANCO / JARRA PLASTICA / CUCHILLAS ACERO / 400W / PB360 / PREMIUM LEVELLA", "unidades": 67, "venta": 1353.6799999999998}, {"sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 36, "venta": 1205.3400000000001}, {"sku": "PCA.7256.00", "producto": "TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA", "unidades": 36, "venta": 357.9}, {"sku": "PCA.7260.00", "producto": "OLLA DIGITAL A PRESION 6L / ACERO INOX / 12 FUNCIONES/ANTIADHERENTE/1000W/PPC10580D/PREMIUM LEVELLA", "unidades": 20, "venta": 1184.75}], "inventory": [{"sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 430, "costo_usd": 23.2702, "valor_usd": 10006.186, "costo_cordobas": 860.9974, "categoria": "ENSERES MENORES"}, {"sku": "PCA.7259.00", "producto": "TOSTADOR 2 REBANADAS / 7 NIVELES / ANTI-BLOQUEO / NEGRO / 700W / PT231B / PREMIUM LEVELLA", "unidades": 316, "costo_usd": 8.422094594594595, "valor_usd": 2661.3818918918923, "costo_cordobas": 311.6175, "categoria": "ENSERES MENORES"}, {"sku": "PCA.7258.00", "producto": "MAQUINA 2 EN 1 / EXPRESSO / CAPUCCINO / ACERO INOX / 15 BARES / 850W / PEM1510B / PREMIUM LEVELLA", "unidades": 240, "costo_usd": 51.8672, "valor_usd": 12448.127999999999, "costo_cordobas": 1919.0864, "categoria": "ENSERES MENORES"}, {"sku": "PCA.7260.00", "producto": "OLLA DIGITAL A PRESION 6L / ACERO INOX / 12 FUNCIONES/ANTIADHERENTE/1000W/PPC10580D/PREMIUM LEVELLA", "unidades": 193, "costo_usd": 41.4938, "valor_usd": 8008.3034, "costo_cordobas": 1535.2706, "categoria": "ENSERES MENORES"}, {"sku": "PCA.7261.00", "producto": "LICUADORA 1.5L / 10 VEL / BLANCO / JARRA PLASTICA / CUCHILLAS ACERO / 400W / PB360 / PREMIUM LEVELLA", "unidades": 1, "costo_usd": 14.085494594594596, "valor_usd": 14.085494594594596, "costo_cordobas": 521.1633, "categoria": "ENSERES MENORES"}, {"sku": "PCA.7256.00", "producto": "TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA", "unidades": 0, "costo_usd": 6.7287513513513515, "valor_usd": 0.0, "costo_cordobas": 248.9638, "categoria": "ENSERES MENORES"}], "sales": [{"fecha": "2026-10-17", "mes": "2026-10", "sku": "PCA.7258.00", "producto": "MAQUINA 2 EN 1 / EXPRESSO / CAPUCCINO / ACERO INOX / 15 BARES / 850W / PEM1510B / PREMIUM LEVELLA", "unidades": 2.0, "venta": 148.2, "factura": "7121"}, {"fecha": "2026-10-17", "mes": "2026-10", "sku": "PCA.7259.00", "producto": "TOSTADOR 2 REBANADAS / 7 NIVELES / ANTI-BLOQUEO / NEGRO / 700W / PT231B / PREMIUM LEVELLA", "unidades": 1.0, "venta": 12.02, "factura": "7121"}, {"fecha": "2026-10-20", "mes": "2026-10", "sku": "PCA.7256.00", "producto": "TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA", "unidades": 11.0, "venta": 105.71, "factura": "7150"}, {"fecha": "2026-10-20", "mes": "2026-10", "sku": "PCA.7261.00", "producto": "LICUADORA 1.5L / 10 VEL / BLANCO / JARRA PLASTICA / CUCHILLAS ACERO / 400W / PB360 / PREMIUM LEVELLA", "unidades": 40.0, "venta": 804.8, "factura": "7150"}, {"fecha": "2026-10-20", "mes": "2026-10", "sku": "PCA.7259.00", "producto": "TOSTADOR 2 REBANADAS / 7 NIVELES / ANTI-BLOQUEO / NEGRO / 700W / PT231B / PREMIUM LEVELLA", "unidades": 20.0, "venta": 240.4, "factura": "7150"}, {"fecha": "2026-10-20", "mes": "2026-10", "sku": "PCA.7256.00", "producto": "TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA", "unidades": 11.0, "venta": 105.71, "factura": "7149"}, {"fecha": "2026-10-20", "mes": "2026-10", "sku": "PCA.7261.00", "producto": "LICUADORA 1.5L / 10 VEL / BLANCO / JARRA PLASTICA / CUCHILLAS ACERO / 400W / PB360 / PREMIUM LEVELLA", "unidades": 20.0, "venta": 402.4, "factura": "7149"}, {"fecha": "2026-10-20", "mes": "2026-10", "sku": "PCA.7259.00", "producto": "TOSTADOR 2 REBANADAS / 7 NIVELES / ANTI-BLOQUEO / NEGRO / 700W / PT231B / PREMIUM LEVELLA", "unidades": 20.0, "venta": 240.4, "factura": "7149"}, {"fecha": "2026-10-20", "mes": "2026-10", "sku": "PCA.7259.00", "producto": "TOSTADOR 2 REBANADAS / 7 NIVELES / ANTI-BLOQUEO / NEGRO / 700W / PT231B / PREMIUM LEVELLA", "unidades": 1.0, "venta": 12.95, "factura": "7143"}, {"fecha": "2026-10-21", "mes": "2026-10", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 1.0, "venta": 36.17, "factura": "32934"}, {"fecha": "2026-10-21", "mes": "2026-10", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 1.0, "venta": 35.8, "factura": "7155"}, {"fecha": "2026-10-22", "mes": "2026-10", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 1.0, "venta": 35.8, "factura": "7178"}, {"fecha": "2026-10-23", "mes": "2026-10", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 1.0, "venta": 36.17, "factura": "32981"}, {"fecha": "2026-10-23", "mes": "2026-10", "sku": "PCA.7259.00", "producto": "TOSTADOR 2 REBANADAS / 7 NIVELES / ANTI-BLOQUEO / NEGRO / 700W / PT231B / PREMIUM LEVELLA", "unidades": 20.0, "venta": 230.69, "factura": "7188"}, {"fecha": "2026-10-23", "mes": "2026-10", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 18.0, "venta": 573.78, "factura": "7188"}, {"fecha": "2026-10-23", "mes": "2026-10", "sku": "PCA.7260.00", "producto": "OLLA DIGITAL A PRESION 6L / ACERO INOX / 12 FUNCIONES/ANTIADHERENTE/1000W/PPC10580D/PREMIUM LEVELLA", "unidades": 10.0, "venta": 568.36, "factura": "7188"}, {"fecha": "2026-10-23", "mes": "2026-10", "sku": "PCA.7258.00", "producto": "MAQUINA 2 EN 1 / EXPRESSO / CAPUCCINO / ACERO INOX / 15 BARES / 850W / PEM1510B / PREMIUM LEVELLA", "unidades": 10.0, "venta": 710.55, "factura": "7188"}, {"fecha": "2026-10-24", "mes": "2026-10", "sku": "PCA.7259.00", "producto": "TOSTADOR 2 REBANADAS / 7 NIVELES / ANTI-BLOQUEO / NEGRO / 700W / PT231B / PREMIUM LEVELLA", "unidades": 10.0, "venta": 115.34, "factura": "7203"}, {"fecha": "2026-10-24", "mes": "2026-10", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 1.0, "venta": 31.88, "factura": "7203"}, {"fecha": "2026-10-26", "mes": "2026-10", "sku": "PCA.7260.00", "producto": "OLLA DIGITAL A PRESION 6L / ACERO INOX / 12 FUNCIONES/ANTIADHERENTE/1000W/PPC10580D/PREMIUM LEVELLA", "unidades": 3.0, "venta": 170.52, "factura": "7219"}, {"fecha": "2026-10-26", "mes": "2026-10", "sku": "PCA.7259.00", "producto": "TOSTADOR 2 REBANADAS / 7 NIVELES / ANTI-BLOQUEO / NEGRO / 700W / PT231B / PREMIUM LEVELLA", "unidades": 1.0, "venta": 12.95, "factura": "7209"}, {"fecha": "2026-10-28", "mes": "2026-10", "sku": "PCA.7256.00", "producto": "TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA", "unidades": 1.0, "venta": 10.81, "factura": "900000088"}, {"fecha": "2026-10-28", "mes": "2026-10", "sku": "PCA.7260.00", "producto": "OLLA DIGITAL A PRESION 6L / ACERO INOX / 12 FUNCIONES/ANTIADHERENTE/1000W/PPC10580D/PREMIUM LEVELLA", "unidades": 1.0, "venta": 63.51, "factura": "800000947"}, {"fecha": "2026-10-28", "mes": "2026-10", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 1.0, "venta": 34.59, "factura": "800000947"}, {"fecha": "2026-10-28", "mes": "2026-10", "sku": "PCA.7259.00", "producto": "TOSTADOR 2 REBANADAS / 7 NIVELES / ANTI-BLOQUEO / NEGRO / 700W / PT231B / PREMIUM LEVELLA", "unidades": 1.0, "venta": 12.97, "factura": "800000947"}, {"fecha": "2026-10-28", "mes": "2026-10", "sku": "PCA.7258.00", "producto": "MAQUINA 2 EN 1 / EXPRESSO / CAPUCCINO / ACERO INOX / 15 BARES / 850W / PEM1510B / PREMIUM LEVELLA", "unidades": 1.0, "venta": 75.68, "factura": "800000947"}, {"fecha": "2026-10-28", "mes": "2026-10", "sku": "PCA.7256.00", "producto": "TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA", "unidades": 1.0, "venta": 10.27, "factura": "800000947"}, {"fecha": "2026-10-28", "mes": "2026-10", "sku": "PCA.7261.00", "producto": "LICUADORA 1.5L / 10 VEL / BLANCO / JARRA PLASTICA / CUCHILLAS ACERO / 400W / PB360 / PREMIUM LEVELLA", "unidades": 1.0, "venta": 21.08, "factura": "800000946"}, {"fecha": "2026-10-30", "mes": "2026-10", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 4.0, "venta": 138.38, "factura": "800000960"}, {"fecha": "2026-10-30", "mes": "2026-10", "sku": "PCA.7261.00", "producto": "LICUADORA 1.5L / 10 VEL / BLANCO / JARRA PLASTICA / CUCHILLAS ACERO / 400W / PB360 / PREMIUM LEVELLA", "unidades": 3.0, "venta": 63.24, "factura": "800000950"}, {"fecha": "2026-11-03", "mes": "2026-11", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 1.0, "venta": 36.17, "factura": "33099"}, {"fecha": "2026-11-05", "mes": "2026-11", "sku": "PCA.7260.00", "producto": "OLLA DIGITAL A PRESION 6L / ACERO INOX / 12 FUNCIONES/ANTIADHERENTE/1000W/PPC10580D/PREMIUM LEVELLA", "unidades": 1.0, "venta": 62.16, "factura": "900000104"}, {"fecha": "2026-11-05", "mes": "2026-11", "sku": "PCA.7256.00", "producto": "TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA", "unidades": 1.0, "venta": 10.81, "factura": "900000100"}, {"fecha": "2026-11-05", "mes": "2026-11", "sku": "PCA.7256.00", "producto": "TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA", "unidades": 3.0, "venta": 30.81, "factura": "800000965"}, {"fecha": "2026-11-05", "mes": "2026-11", "sku": "PCA.7259.00", "producto": "TOSTADOR 2 REBANADAS / 7 NIVELES / ANTI-BLOQUEO / NEGRO / 700W / PT231B / PREMIUM LEVELLA", "unidades": 1.0, "venta": 13.09, "factura": "33129"}, {"fecha": "2026-11-06", "mes": "2026-11", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 1.0, "venta": 35.8, "factura": "7327"}, {"fecha": "2026-11-11", "mes": "2026-11", "sku": "PCA.7256.00", "producto": "TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA", "unidades": 5.0, "venta": 51.35, "factura": "800000974"}, {"fecha": "2026-11-16", "mes": "2026-11", "sku": "PCA.7256.00", "producto": "TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA", "unidades": 1.0, "venta": 10.81, "factura": "800000993"}, {"fecha": "2026-11-16", "mes": "2026-11", "sku": "PCA.7258.00", "producto": "MAQUINA 2 EN 1 / EXPRESSO / CAPUCCINO / ACERO INOX / 15 BARES / 850W / PEM1510B / PREMIUM LEVELLA", "unidades": 1.0, "venta": 74.1, "factura": "94544"}, {"fecha": "2026-11-17", "mes": "2026-11", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 1.0, "venta": 34.59, "factura": "800001002"}, {"fecha": "2026-11-17", "mes": "2026-11", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 1.0, "venta": 37.84, "factura": "900000131"}, {"fecha": "2026-11-17", "mes": "2026-11", "sku": "PCA.7258.00", "producto": "MAQUINA 2 EN 1 / EXPRESSO / CAPUCCINO / ACERO INOX / 15 BARES / 850W / PEM1510B / PREMIUM LEVELLA", "unidades": 1.0, "venta": 75.68, "factura": "7405"}, {"fecha": "2026-11-18", "mes": "2026-11", "sku": "PCA.7261.00", "producto": "LICUADORA 1.5L / 10 VEL / BLANCO / JARRA PLASTICA / CUCHILLAS ACERO / 400W / PB360 / PREMIUM LEVELLA", "unidades": 1.0, "venta": 20.27, "factura": "900000137"}, {"fecha": "2026-11-18", "mes": "2026-11", "sku": "PCA.7258.00", "producto": "MAQUINA 2 EN 1 / EXPRESSO / CAPUCCINO / ACERO INOX / 15 BARES / 850W / PEM1510B / PREMIUM LEVELLA", "unidades": 1.0, "venta": 74.1, "factura": "94570"}, {"fecha": "2026-11-19", "mes": "2026-11", "sku": "PCA.7260.00", "producto": "OLLA DIGITAL A PRESION 6L / ACERO INOX / 12 FUNCIONES/ANTIADHERENTE/1000W/PPC10580D/PREMIUM LEVELLA", "unidades": 3.0, "venta": 191.51, "factura": "7432"}, {"fecha": "2026-11-21", "mes": "2026-11", "sku": "PCA.7258.00", "producto": "MAQUINA 2 EN 1 / EXPRESSO / CAPUCCINO / ACERO INOX / 15 BARES / 850W / PEM1510B / PREMIUM LEVELLA", "unidades": 1.0, "venta": 75.68, "factura": "800001014"}, {"fecha": "2026-11-25", "mes": "2026-11", "sku": "PCA.7260.00", "producto": "OLLA DIGITAL A PRESION 6L / ACERO INOX / 12 FUNCIONES/ANTIADHERENTE/1000W/PPC10580D/PREMIUM LEVELLA", "unidades": 1.0, "venta": 64.86, "factura": "900000154"}, {"fecha": "2026-11-25", "mes": "2026-11", "sku": "PCA.7261.00", "producto": "LICUADORA 1.5L / 10 VEL / BLANCO / JARRA PLASTICA / CUCHILLAS ACERO / 400W / PB360 / PREMIUM LEVELLA", "unidades": 1.0, "venta": 20.27, "factura": "900000153"}, {"fecha": "2026-11-25", "mes": "2026-11", "sku": "PCA.7258.00", "producto": "MAQUINA 2 EN 1 / EXPRESSO / CAPUCCINO / ACERO INOX / 15 BARES / 850W / PEM1510B / PREMIUM LEVELLA", "unidades": 1.0, "venta": 79.81, "factura": "7511"}, {"fecha": "2026-11-26", "mes": "2026-11", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 1.0, "venta": 34.59, "factura": "800001029"}, {"fecha": "2026-11-27", "mes": "2026-11", "sku": "PCA.7260.00", "producto": "OLLA DIGITAL A PRESION 6L / ACERO INOX / 12 FUNCIONES/ANTIADHERENTE/1000W/PPC10580D/PREMIUM LEVELLA", "unidades": 1.0, "venta": 63.83, "factura": "7532"}, {"fecha": "2026-11-30", "mes": "2026-11", "sku": "PCA.7256.00", "producto": "TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA", "unidades": 1.0, "venta": 10.81, "factura": "800001047"}, {"fecha": "2026-11-30", "mes": "2026-11", "sku": "PCA.7256.00", "producto": "TETERA ELECTRICA 1.7L / INALAMBRICA / FILTRO REMOVIBLE / 900W / PTK5180 / PREMIUM LEVELLA", "unidades": 1.0, "venta": 10.81, "factura": "800001045"}, {"fecha": "2026-11-30", "mes": "2026-11", "sku": "PCA.7261.00", "producto": "LICUADORA 1.5L / 10 VEL / BLANCO / JARRA PLASTICA / CUCHILLAS ACERO / 400W / PB360 / PREMIUM LEVELLA", "unidades": 1.0, "venta": 21.62, "factura": "800001043"}, {"fecha": "2026-11-30", "mes": "2026-11", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 1.0, "venta": 34.59, "factura": "800001042"}, {"fecha": "2026-11-30", "mes": "2026-11", "sku": "PCA.7257.00", "producto": "MAQUINA 3 EN 1 / CAFÉ / EXPRESSO / CAPUCCINO / ACERO INOX / 3.5 BARES/800W/PEM351/PREMIUM LEVELLA", "unidades": 2.0, "venta": 69.19, "factura": "800001039"}]};
+
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+const fmt=n=>new Intl.NumberFormat('en-US').format(n);
+let salesChart,topChart,inventoryChart;
+
+function filteredSales(){
+  const m=document.getElementById('monthFilter').value;
+  return DATA.sales.filter(x=>m==='all'||x.mes===m);
+}
+
+function update(){
+  const rows=filteredSales();
+  const total=rows.reduce((a,x)=>a+x.venta,0);
+  const units=rows.reduce((a,x)=>a+x.unidades,0);
+  
+  document.getElementById('kpiSales').textContent=money(total);
+  document.getElementById('kpiUnits').textContent=fmt(units);
+  
+  const byMonth={};
+  rows.forEach(r=>{
+    byMonth[r.mes]??={venta:0,unidades:0};
+    byMonth[r.mes].venta+=r.venta;
+    byMonth[r.mes].unidades+=r.unidades;
+  });
+  
+  const labels=Object.keys(byMonth).sort();
+  salesChart.data.labels=labels;
+  salesChart.data.datasets[0].data=labels.map(x=>byMonth[x].venta);
+  salesChart.data.datasets[1].data=labels.map(x=>byMonth[x].unidades);
+  salesChart.update();
+  
+  const products={};
+  rows.forEach(r=>{
+    products[r.sku]??={producto:r.producto,unidades:0};
+    products[r.sku].unidades+=r.unidades;
+  });
+  
+  const best=Object.entries(products).map(([sku,v])=>({sku,...v})).sort((a,b)=>b.unidades-a.unidades).slice(0,5);
+  topChart.data.labels=best.map(x=>x.producto.length>42?x.producto.slice(0,39)+'…':x.producto);
+  topChart.data.datasets[0].data=best.map(x=>x.unidades);
+  topChart.update();
+  
+  document.getElementById('salesRows').innerHTML=rows.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(r=>`
+    <tr>
+      <td>${r.fecha}</td>
+      <td>${r.factura}</td>
+      <td>${r.sku}</td>
+      <td>${r.producto}</td>
+      <td class="num">${fmt(r.unidades)}</td>
+      <td class="num">${money(r.venta)}</td>
+    </tr>
+  `).join('');
+}
+
+Chart.defaults.font.family='Inter, Segoe UI, Arial';
+Chart.defaults.color='#64748b';
+
+salesChart=new Chart(document.getElementById('salesChart'),{
+  type:'bar',
+  data:{
+    labels:[],
+    datasets:[
+      {label:'Ventas USD',data:[],backgroundColor:'#1e3a8a',borderRadius:6,yAxisID:'y'},
+      {label:'Unidades',data:[],type:'line',borderColor:'#06b6d4',backgroundColor:'#06b6d4',tension:.3,yAxisID:'y1'}
+    ]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'bottom'}},
+    scales:{
+      y:{beginAtZero:true,ticks:{callback:v=>'$'+v.toLocaleString()}},
+      y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false}}
+    }
+  }
+});
+
+topChart=new Chart(document.getElementById('topChart'),{
+  type:'bar',
+  data:{
+    labels:[],
+    datasets:[{label:'Unidades',data:[],backgroundColor:'#06b6d4',borderRadius:5}]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{beginAtZero:true}}
+  }
+});
+
+inventoryChart=new Chart(document.getElementById('inventoryChart'),{
+  type:'doughnut',
+  data:{
+    labels:DATA.inventory.map(x=>x.sku),
+    datasets:[{
+      data:DATA.inventory.map(x=>x.valor_usd),
+      backgroundColor:['#0f172a','#1e293b','#1e3a8a','#0284c7','#06b6d4','#94a3b8'],
+      borderWidth:2,
+      borderColor:'#fff'
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{
+      legend:{position:'bottom',labels:{boxWidth:10}},
+      tooltip:{callbacks:{label:c=>money(c.raw)}}
+    }
+  }
+});
+
+document.getElementById('monthFilter').addEventListener('change',update);
+update();
+</script>
+</body>
+</html>
+```[cite: 1, 2, 6, 7]
